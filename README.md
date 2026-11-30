@@ -22,7 +22,37 @@ someone's health. Strongbox encrypts them in your app, before they reach
 the database, so a leaked backup, a read replica or a query run by hand
 shows only ciphertext. Your app reads them as it always did.
 
+It runs in production in our apps.
+
 > Early release. Before 1.0, a minor version may change the API.
+
+## Why Strongbox
+
+Encrypting a value is the easy part. Strongbox takes care of what comes
+around it:
+
+* **A secret stays in its field.** Each value is bound to its field's
+  name, so one copied into another column, one that is shown, fails to
+  decrypt.
+* **The right key, or nothing.** A commitment to the key is checked
+  before decrypting.
+* **Finding values again.** Blind indexes with a key of their own each,
+  normalizers, and lookups that still match while keys rotate.
+* **Rotation you can run.** One call rewrites only what is under an old
+  key, never over a write made meanwhile, and a report says what is left.
+* **Nothing to write yourself.** Strings, numbers, dates, maps and lists,
+  and padding, are options of the field.
+* **A way in.** It reads what Cloak and `Ecto.Encrypted` wrote, as it is,
+  and writes `Ecto.Encrypted`'s format when asked.
+
+It works on Ecto 3.10 and later, today.
+
+## When Ecto's own types are enough
+
+Ecto 3.15 brings `Ecto.Encrypted` and `Ecto.HMAC`: encrypted values,
+keys you can rotate by tag, and a lookup hash. If you need little more
+than that, they are a fine choice. Strongbox reads and writes their
+format, so you can start with one and move to the other.
 
 ## Install
 
