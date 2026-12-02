@@ -14,7 +14,7 @@ new version byte.
 ```
 
 * `flags`: bit 0 is set when the plaintext is padded.
-* `tag`: the key's tag, 1 to 127 bytes.
+* `tag`: the key's tag, 1 to 255 bytes.
 * `salt`: 12 random bytes.
 * `iv`: the cipher's IV length of random bytes, 12 for each cipher
   Strongbox takes.

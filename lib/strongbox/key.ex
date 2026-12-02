@@ -9,9 +9,9 @@ defmodule Strongbox.Key do
 
   ## Fields
 
-    * `:tag` - a binary of 1 to 127 bytes, written in front of each value
-      the key encrypts, so the right key is found to decrypt it. A name
-      you give (`"k1"`), or `tag/1` of the key.
+    * `:tag` - a binary of 1 to 255 bytes (127 for Cloak's keys), written
+      in front of each value the key encrypts, so the right key is found
+      to decrypt it. A name you give (`"k1"`), or `tag/1` of the key.
     * `:key` - the key itself, as a binary.
     * `:cipher` - for encryption keys, an AEAD cipher of `:crypto`:
       `:aes_256_gcm` (the default), `:aes_128_gcm`, `:aes_256_ccm` or
@@ -121,6 +121,11 @@ defmodule Strongbox.Key do
               "expected one of #{inspect(@formats)}"
     end
 
+    # Cloak writes tags of 128 bytes or more in another way, which isn't read.
+    if key.format in [:cloak, :cloak_ctr] and byte_size(key.tag) > 127 do
+      raise ArgumentError, "expected #{name(vault, key)} to have a tag of 1 to 127 bytes"
+    end
+
     cipher = if key.format in [:cloak, :cloak_ctr], do: cloak_cipher(key), else: key.cipher
     info = cipher_info!(vault, key, cipher)
 
@@ -175,12 +180,12 @@ defmodule Strongbox.Key do
 
   defp to_key!(vault, _other) do
     raise ArgumentError,
-          "expected each key of #{inspect(vault)} to be a map with :tag (a binary of 1 to 127 " <>
+          "expected each key of #{inspect(vault)} to be a map with :tag (a binary of 1 to 255 " <>
             "bytes) and :key (a binary)"
   end
 
   defp check_shape!(vault, %__MODULE__{tag: tag, key: key} = struct)
-       when is_binary(tag) and byte_size(tag) in 1..127 and is_binary(key) do
+       when is_binary(tag) and byte_size(tag) in 1..255 and is_binary(key) do
     if is_atom(struct.cipher) and is_atom(struct.algorithm) and is_integer(struct.iv_length) and
          struct.iv_length > 0 do
       struct
@@ -191,7 +196,7 @@ defmodule Strongbox.Key do
 
   defp check_shape!(vault, _struct) do
     raise ArgumentError,
-          "expected each key of #{inspect(vault)} to be a map with :tag (a binary of 1 to 127 " <>
+          "expected each key of #{inspect(vault)} to be a map with :tag (a binary of 1 to 255 " <>
             "bytes) and :key (a binary)"
   end
 
