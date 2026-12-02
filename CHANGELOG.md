@@ -5,6 +5,19 @@ All notable changes to Strongbox are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and Strongbox follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Tags of up to 255 bytes, as `Ecto.Encrypted` takes, so Strongbox reads
+  every value it wrote. Cloak's keys keep tags of 1 to 127 bytes.
+
+### Added
+
+- Tests against `Ecto.Encrypted` and `Ecto.HMAC` themselves, of Ecto 3.15:
+  each reads what the other writes, and `compat: :ecto` gives
+  `Ecto.HMAC`'s hashes.
+
 ## [0.1.0] - 2026-11-25
 
 ### Added
